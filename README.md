@@ -2,7 +2,7 @@
 
 In this assignment, you will implement a branch divergence detection module on a framework that parses SASS instructions and generates IR code. This assignment aims to give you an insight into the practical usage of assembly codes, basic blocks, and control flow graphs. 
 
-Normally, this analysis is done with a compiler frame as we discussed in Module #11. (https://llvm.org/devmtg/2018-04/slides/Moll-A%20new%20divergence%20analysis%20for%20LLVM.pdf, https://llvm.org/devmtg/2021-11/slides/2021-LateDivergenceAnalysis.pdf)
+Normally, this analysis is done with a compiler frame as we discussed in Module #11. ([A new divergence analysis for LLVM](https://llvm.org/devmtg/2018-04/slides/Moll-A%20new%20divergence%20analysis%20for%20LLVM.pdf), [Late Divergence Analysis](https://llvm.org/devmtg/2021-11/slides/2021-LateDivergenceAnalysis.pdf))
 However, adding a compiler pass on LLVM requires background knowledge of LLVM, we are providing a GT developed project SASS Lifter which converts SASS to LLVM IR. With this frame, we can handle IR just like compilers but the code is written in python. 
 
 ## Pre-requirement Software   
@@ -24,7 +24,7 @@ The pre-requirement of the development environment includes: Python 3, LLVM and 
   - conda install -c conda-forge llvm llvmlite
 
 - Running the tool :
-  - Clone the repo : git clone : https://github.gatech.edu/summer2024GPUTAs/CS7295_GPU_prj5.git
+  - Clone the repo : git clone : https://github.gatech.edu/CS7295TAs/CS7295_PR5.git
   - python3 main.py -i test/<SASS file> -o <name of the output IR (.ll) file>
   
  > Note: For this project, it is not necessary to use PACE-ICE, and it can be completed locally if desired.
