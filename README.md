@@ -6,8 +6,7 @@ Normally, this analysis is done with a compiler frame as we discussed in Module 
 However, adding a compiler pass on LLVM requires background knowledge of LLVM, we are providing a GT developed project SASS Lifter which converts SASS to LLVM IR. With this frame, we can handle IR just like compilers but the code is written in python. 
 
 ## Pre-requirement Software   
-The pre-requirement of the development environment includes: Python 3, LLVM and its Python interface LLVMLite. Students may complete their work using either the PACE-ICE cluster or their local development environment, as the setup should be very similar across both. However, all final grading will be completed on the PACE-ICE cluster. Accordingly, students are strongly advised to verify that their implementation functions correctly in that environment prior to submission. The installation instructions are list below:
-
+The pre-requirement of the development environment includes: Python 3, LLVM and its Python interface LLVMLite. Students may complete their work using either the PACE-ICE cluster or their local development environment, as the setup should be very similar across both. The installation instructions are list below:
 
 ### Setup :
 - Login to PACE-ICE
