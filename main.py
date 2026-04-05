@@ -37,18 +37,18 @@ def main():
     trans.apply(m)
 
     Ans = m.branch_divergence_insts
+
     # File path where you want to write the elements
     results_file_path = 'output_prj5.txt'
 
     # Open the file in write mode
-    if os.path.exists(results_file_path):
-        with open(results_file_path, 'w') as file:
-            # Iterate over the list
-            for item in Ans:
-                # Write each element followed by a newline character
-                file.write(item + '\n')
+    with open(results_file_path, 'w') as file:
+      # Iterate over the list
+      for item in Ans:
+        # Write each element followed by a newline character
+        file.write(item + '\n')
             
-            print("Branch divergence instructions written to output_prj5.txt")
+        print("Branch divergence instructions written to output_prj5.txt")
     
 if __name__ == '__main__':
   main()
