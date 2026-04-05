@@ -1,4 +1,4 @@
-# OMSCS-CS8803 Project-5: Warp Branch Divergence Detection 
+# OMSCS-CS7295 Project-5: Warp Branch Divergence Detection 
 
 In this assignment, you will implement a branch divergence detection module on a framework that parses SASS instructions and generates IR code. This assignment aims to give you an insight into the practical usage of assembly codes, basic blocks, and control flow graphs. 
 
@@ -24,7 +24,7 @@ The pre-requirement of the development environment includes: Python 3, LLVM and 
   - conda install -c conda-forge llvm llvmlite
 
 - Running the tool :
-  - Clone the repo : git clone : https://github.gatech.edu/summer2024GPUTAs/CS8803_GPU_prj5.git
+  - Clone the repo : git clone : https://github.gatech.edu/summer2024GPUTAs/CS7295_GPU_prj5.git
   - python3 main.py -i test/<SASS file> -o <name of the output IR (.ll) file>
   
  > Note: For this project, it is not necessary to use PACE-ICE, and it can be completed locally if desired.
@@ -101,4 +101,4 @@ SASS Lifter is a GT developed project for converting CUDA low-level assembly (SA
   
 ## Submission Guideline
 You must submit all the deliverables on GradeScope (Which can be accessed through the Canvas menu).
-Compress the <ins>contents</ins> of the CS8803_GPU_prj5 repo (cloned from github) with your changes into a zip file and submit it to Gradescope. You may use the provided `make_submission.sh` script.
+Compress the <ins>contents</ins> of the CS7295_GPU_prj5 repo (cloned from github) with your changes into a zip file and submit it to Gradescope. You may use the provided `make_submission.sh` script.
