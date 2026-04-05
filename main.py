@@ -48,7 +48,7 @@ def main():
         # Write each element followed by a newline character
         file.write(item + '\n')
             
-        print("Branch divergence instructions written to output_prj5.txt")
+      print("Branch divergence instructions written to output_prj5.txt")
     
 if __name__ == '__main__':
   main()
