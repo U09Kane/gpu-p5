@@ -62,7 +62,7 @@ SASS Lifter is a GT developed project for converting CUDA low-level assembly (SA
   > Note (hint) : Same registers can have multiple definitions. Store additional information to track the latest definition.
   > Note (hint) : One basic block could have multiple predecessor blocks.
   > Note (hint) : The entry block is the first basic block of the function.
-  > Note (hint) : Use `Instruction.GetDef()` to obtain user registers and `Instruction.GetUse()` to obtain used registers. 
+  > Note (hint) : Use `Instruction.GetDef()` to obtain defined registers and `Instruction.GetUses()` to obtain used registers. 
 
   ### Task 2 : Identification of thread dependent instructions
   Thread IDs are loaded into registers through instructions with opcode "S2R". This creates a thread ID dependent definition. Usage of these thread dependent instructions propagates threadID dependency in the program. 
@@ -72,7 +72,7 @@ SASS Lifter is a GT developed project for converting CUDA low-level assembly (SA
   > Optionally, in task 1, you can store only thread ID dependent instructions. However, this is an implementation optimization and is not compulsory for this assignment.
 
   ### Task 3 : Identify branch divergence [10 points]
-  From the instructions shortlisted in Task2, identify branch instructions. Since these branch instructions are threadID dependent, they are potential points of divergence. Append the ID (instruction._id) to "branch_divergence_inst_ids[]" of the function. Please do not modify the name of this list as the instruction IDs reported in this will be used for evaluation.
+  From the instructions shortlisted in Task2, identify branch instructions. Since these branch instructions are threadID dependent, they are potential points of divergence. Append the ID (`instruction._id`) to `module.branch_divergence_insts`. Please do not modify the name of this list as the instruction IDs reported in this will be used for evaluation.
 
   ### Task 4 : Identify branch divergence in loops  [10 points]
  The implementation should also detect branch divergence from single entry, single exit loops. Modify the construction of def-use table and taint analysis to follow an iterative approach. Some information should be tracked per basic block. For instance, the same register name will lead to different definitions at different basic blocks. The iteration should stop when there is no changes in an iteration.
@@ -92,12 +92,17 @@ SASS Lifter is a GT developed project for converting CUDA low-level assembly (SA
     - test/jacobi.sass
     - test/reduce.sass
     - test/spmv.sass
-  - Task 4 involves 5 loop test cases, each worth 2 pts, for a total of 10 pts:
+  - Task 4 involves 10 loop test cases, each worth 1 pt, for a total of 10 pts:
     - test/loop1.sass
     - test/loop2.sass
     - test/loop3.sass
     - test/loop4.sass
     - test/loop5.sass
+    - test/loop6.sass
+    - test/loop7.sass
+    - test/loop8.sass
+    - test/loop9.sass
+    - test/loop10.sass
   
 ## Submission Guideline
 You must submit all the deliverables on GradeScope (Which can be accessed through the Canvas menu).
