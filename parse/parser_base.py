@@ -135,16 +135,6 @@ class SaSSParserBase:
                     return 0
         return 0
 
-    def ReconnectBranchBBs(self, BranchBBs, TargetBB):
-        for PFlag, BrBB in BranchBBs.items():
-            if BrBB.IsEmpty():
-                continue
-            LastInst = BrBB.instructions[-1]
-            if self.IsBRAInst(LastInst) or LastInst.IsExit():
-                continue
-            BrBB.AddSucc(TargetBB)
-            TargetBB.AddPred(BrBB)
-
     def FindBlockAtAddr(self, TargetAddr, AllBlocks):
         BestBB = None
         BestAddr = None
@@ -190,61 +180,93 @@ class SaSSParserBase:
     def SplitBlocks(self, Insts):
         BRATargets = self.CollectBRATargets(Insts)
 
-        BBs = []
-        CurrBB = None
-        PredBB = None
-        BranchBBs = {}
+        leaders = set()
+        if Insts:
+            leaders.add(0)
 
-        for Inst in Insts:
+        prev_pflag_str = None
+        for i, Inst in enumerate(Insts):
             InstAddr = int(Inst.id, 16)
 
-            if Inst.InCondPath():
-                PFlag = Inst.pflag
+            if InstAddr in BRATargets:
+                leaders.add(i)
 
-                if PFlag not in BranchBBs:
-                    BrBB = BasicBlock(Inst.id, PFlag)
-                    BranchBBs[PFlag] = BrBB
-                    BBs.append(BrBB)
+            if self.IsBRAInst(Inst) or Inst.IsExit():
+                if i + 1 < len(Insts):
+                    leaders.add(i + 1)
 
-                    if PredBB is not None:
-                        PredBB.AddSucc(BrBB)
-                        BrBB.AddPred(PredBB)
+            pflag_str = str(Inst.pflag)
+            if pflag_str != str(prev_pflag_str):
+                leaders.add(i)
+            prev_pflag_str = pflag_str
 
-                BranchBBs[PFlag].AppendInst(Inst)
+        BBs = []
+        sorted_leaders = sorted(leaders)
+        for li in range(len(sorted_leaders)):
+            start = sorted_leaders[li]
+            end = sorted_leaders[li + 1] if li + 1 < len(sorted_leaders) else len(Insts)
+            if start >= len(Insts):
+                continue
+            block_insts = Insts[start:end]
+            if not block_insts:
+                continue
 
+            PFlag = block_insts[0].pflag
+            BB = BasicBlock(block_insts[0].id, PFlag)
+            for Inst in block_insts:
+                BB.AppendInst(Inst)
+            BBs.append(BB)
+
+        for i in range(len(BBs)):
+            BB = BBs[i]
+            LastInst = BB.instructions[-1]
+            NextBB = BBs[i + 1] if i + 1 < len(BBs) else None
+
+            if self.IsBRAInst(LastInst):
+                TargetAddr = self.GetBRATarget(LastInst)
+                if TargetAddr > 0:
+                    TargetBB = self.FindBlockAtAddr(TargetAddr, BBs)
+                    if TargetBB is not None:
+                        BB.AddSucc(TargetBB)
+                        TargetBB.AddPred(BB)
+                continue
+
+            if LastInst.IsExit():
+                continue
+
+            if NextBB is None:
+                continue
+
+            if BB._PFlag is not None:
+                BB.AddSucc(NextBB)
+                NextBB.AddPred(BB)
             else:
-                if CurrBB is not None and InstAddr in BRATargets:
-                    PredBB = CurrBB
-                    CurrBB = None
+                if NextBB._PFlag is None:
+                    BB.AddSucc(NextBB)
+                    NextBB.AddPred(BB)
+                else:
+                    j = i + 1
+                    while j < len(BBs) and BBs[j]._PFlag is not None:
+                        BB.AddSucc(BBs[j])
+                        BBs[j].AddPred(BB)
+                        j += 1
+                    if j < len(BBs):
+                        BB.AddSucc(BBs[j])
+                        BBs[j].AddPred(BB)
 
-                if CurrBB is None:
-                    CurrBB = BasicBlock(Inst.id, None)
-                    BBs.append(CurrBB)
-
-                    if PredBB is not None:
-                        PredBB.AddSucc(CurrBB)
-                        CurrBB.AddPred(PredBB)
-
-                CurrBB.AppendInst(Inst)
-
-                if Inst.IsBranch():
-                    self.ReconnectBranchBBs(BranchBBs, CurrBB)
-                    BranchBBs = {}
-
-                    PredBB = CurrBB
-                    CurrBB = None
-
-                elif Inst.IsExit():
-                    self.ReconnectBranchBBs(BranchBBs, CurrBB)
-                    BranchBBs = {}
-
-                    PredBB = None
-                    CurrBB = None
-
-        if CurrBB is not None:
-            self.ReconnectBranchBBs(BranchBBs, CurrBB)
-
-        self.AddBRATargetEdges(BBs)
+        for i in range(len(BBs)):
+            BB = BBs[i]
+            if BB._PFlag is None:
+                continue
+            LastInst = BB.instructions[-1]
+            if self.IsBRAInst(LastInst) or LastInst.IsExit():
+                continue
+            j = i + 1
+            while j < len(BBs) and BBs[j]._PFlag is not None:
+                j += 1
+            if j < len(BBs):
+                BB.AddSucc(BBs[j])
+                BBs[j].AddPred(BB)
 
         return BBs
 
@@ -468,9 +490,23 @@ class SaSSParserBase:
 
         for BB in Blocks:
             BB.EraseRedundency()
-            # BB.dump()
 
-        return Blocks
+        NonEmptyBlocks = []
+        for BB in Blocks:
+            if BB.IsEmpty():
+                for Pred in BB._preds:
+                    if BB in Pred._succs:
+                        Pred._succs.remove(BB)
+                    for Succ in BB._succs:
+                        Pred.AddSucc(Succ)
+                        Succ.AddPred(Pred)
+                for Succ in BB._succs:
+                    if BB in Succ._preds:
+                        Succ._preds.remove(BB)
+            else:
+                NonEmptyBlocks.append(BB)
+
+        return NonEmptyBlocks
     
     # Check if the target address is legal, then add the target address associated with its jump source
     def CheckAndAddTarget(self, CurrBB, TargetAddr, JumpTargets):
