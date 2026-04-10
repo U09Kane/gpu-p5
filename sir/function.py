@@ -63,7 +63,7 @@ class Function:
     def DumpCFG(self):
         for BB in self.blocks:
             succs = []
-            for succ in BB.succs:
+            for succ in BB._succs:
                 succs.append(succ.addr_content)
             print("BB: ", BB.addr_content, succs)
 
