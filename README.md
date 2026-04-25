@@ -74,6 +74,8 @@ SASS Lifter is a GT developed project for converting CUDA low-level assembly (SA
   ### Task 3 : Identify branch divergence [10 points]
   From the instructions shortlisted in Task2, identify branch instructions. Since these branch instructions are threadID dependent, they are potential points of divergence. Append the ID (`instruction._id`) to `module.branch_divergence_insts`. Please do not modify the name of this list as the instruction IDs reported in this will be used for evaluation.
 
+  > Note (hint) : Use `Instruction.IsBranch()` to identify branch instructions.
+
   ### Task 4 : Identify branch divergence in loops  [10 points]
  The implementation should also detect branch divergence from single entry, single exit loops. Modify the construction of def-use table and taint analysis to follow an iterative approach. Some information should be tracked per basic block. For instance, the same register name will lead to different definitions at different basic blocks. The iteration should stop when there is no changes in an iteration.
 
