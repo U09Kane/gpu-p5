@@ -27,7 +27,7 @@ class Instruction:
         return self._id
     
     @property
-    def opcodes(self):
+    def opcodes(self) -> list[str]:
         return self._opcodes
 
     @property
@@ -181,11 +181,11 @@ class Instruction:
                         Regs[Operand.GetIRRegName(lifter)] = Operand
         
     # Get def operand
-    def GetDef(self):
+    def GetDef(self) -> Operand:
         return self._operands[0]
 
     # Get use operand
-    def GetUses(self):
+    def GetUses(self) -> list[Operand]:
         Uses = []
         for i in range(1, len(self._operands)):
             Uses.append(self._operands[i])
